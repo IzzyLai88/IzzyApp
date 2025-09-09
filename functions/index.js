@@ -1,4 +1,5 @@
 /* eslint-disable max-len */
+/* eslint-disable require-jsdoc */
 const {onRequest} = require("firebase-functions/v2/https");
 const {initializeApp} = require("firebase-admin/app");
 const {getAuth} = require("firebase-admin/auth");
@@ -8,16 +9,8 @@ const OpenAI = require("openai");
 
 initializeApp();
 
-/**
- * Calls the OpenAI API with retry/backoff for transient errors.
- *
- * @param {object} client - OpenAI client instance
- * @param {object} payload - Request payload to send to the API
- * @param {number} [retries=2] - Number of retry attempts on 429/500/503
- * @return {Promise<object>} - OpenAI API response
- */
 async function callOpenAIWithRetry(client, payload, retries = 2) {
-  let delay = 600; // ms
+  let delay = 600;
   for (let i = 0; i <= retries; i++) {
     try {
       return await client.responses.create(payload);
@@ -42,35 +35,28 @@ exports.analyzeJournal = onRequest(
             return res.status(405).send("Method not allowed");
           }
 
-          // Verify Firebase ID token (Authorization: Bearer <idToken>)
           const authHeader = req.headers.authorization || "";
           const token = authHeader.startsWith("Bearer ") ?
           authHeader.substring(7) :
           null;
-          if (!token) {
-            return res.status(401).json({error: "Missing ID token"});
-          }
+          if (!token) return res.status(401).json({error: "Missing ID token"});
 
           const auth = getAuth();
           const decoded = await auth.verifyIdToken(token);
           const userId = decoded.uid;
 
-          const {
-            journalEntryId,
-            journalText,
-            moodType, // "match" | "uplift" | null (if skipped)
-            selectedGenres, // [] or undefined if skipped
-          } = req.body || {};
-
+          const {journalEntryId, journalText, moodType, selectedGenres} = req.body || {};
           if (!journalEntryId || !journalText) {
-            return res
-                .status(400)
-                .json({error: "journalEntryId and journalText are required"});
+            return res.status(400).json({error: "journalEntryId and journalText are required"});
           }
 
           const client = new OpenAI({apiKey: process.env.OPENAI_API_KEY});
 
-          // JSON Schema (strict = true requires only listed keys)
+          const ALLOWED_MOODS = [
+            "happy", "sad", "calm", "stressed", "excited", "angry",
+            "lonely", "anxious", "grateful", "tired", "confused",
+          ];
+
           const jsonSchema = {
             type: "object",
             additionalProperties: false,
@@ -79,7 +65,7 @@ exports.analyzeJournal = onRequest(
                 type: "object",
                 additionalProperties: false,
                 properties: {
-                  detected_mood: {type: "string"},
+                  detected_mood: {type: "string", enum: ALLOWED_MOODS},
                   summary: {type: "string"},
                 },
                 required: ["detected_mood", "summary"],
@@ -93,7 +79,7 @@ exports.analyzeJournal = onRequest(
                   genres: {
                     type: "array",
                     items: {type: "string"},
-                    minItems: 2,
+                    minItems: 3,
                     maxItems: 6,
                   },
                   songs: {
@@ -127,14 +113,24 @@ exports.analyzeJournal = onRequest(
             "User did not select genres. Choose appropriate ones.";
 
           const prompt = `
-You analyze a private journal entry and produce:
-1) mood: detected_mood (free text), summary (1–2 sentences).
-2) playlist: title/description, 3–6 genres, and 8–15 song suggestions (title & artist).
+You analyze a private journal entry and produce strictly in JSON:
 
-- If moodType == "match": mirror the user's current mood with music.
-- If moodType == "uplift": gently move toward a brighter, supportive mood.
-- If user provided genres, prefer them; otherwise choose sensible ones.
-- Keep everything PG and broadly popular/streamable.
+1) mood:
+   - detected_mood: exactly ONE word and must be one of:
+     [happy, sad, calm, stressed, excited, angry, lonely, anxious, grateful, tired, confused].
+   - summary: 1–2 sentences summarizing the journal entry.
+
+2) playlist:
+   - title and description
+   - 3–6 genres
+   - 8–15 song suggestions (title & artist).
+
+If moodType == "match": mirror the user's current mood with music.
+If moodType == "uplift": move gently toward a brighter, supportive mood.
+If user provided genres, prefer them; otherwise choose sensible ones.
+Keep everything PG and broadly popular/streamable.
+
+Return only the JSON object (no prose).
 
 Journal:
 """${journalText}"""
@@ -154,7 +150,7 @@ ${genreNote}
                 strict: true,
               },
             },
-            max_output_tokens: 800,
+            max_output_tokens: 900,
           };
 
           const r = await callOpenAIWithRetry(client, payload);
@@ -162,19 +158,19 @@ ${genreNote}
           let jsonStr = "{}";
           if (r.output_text) {
             jsonStr = r.output_text;
-          } else if (
-            r.output &&
-          r.output[0] &&
-          r.output[0].content &&
-          r.output[0].content[0] &&
-          r.output[0].content[0].text
-          ) {
+          } else if (r.output && r.output[0] && r.output[0].content &&
+                   r.output[0].content[0] && r.output[0].content[0].text) {
             jsonStr = r.output[0].content[0].text;
           }
 
           const parsed = JSON.parse(jsonStr);
           const mood = parsed.mood || {};
           const playlist = parsed.playlist || {};
+
+          let detected = (mood.detected_mood || "").toString().trim().toLowerCase();
+          if (!ALLOWED_MOODS.includes(detected)) {
+            detected = "confused";
+          }
 
           const db = getFirestore();
           const batch = db.batch();
@@ -183,8 +179,8 @@ ${genreNote}
           batch.set(moodRef, {
             userId,
             journalEntryId,
-            detectedMood: mood.detected_mood,
-            summary: mood.summary,
+            detectedMood: detected,
+            summary: mood.summary || "",
             valence: mood.valence || null,
             arousal: mood.arousal || null,
             createdAt: FieldValue.serverTimestamp(),
@@ -195,10 +191,10 @@ ${genreNote}
             userId,
             journalEntryId,
             moodType: moodType || null,
-            title: playlist.title,
-            description: playlist.description,
-            genres: playlist.genres,
-            songs: playlist.songs,
+            title: playlist.title || "",
+            description: playlist.description || "",
+            genres: Array.isArray(playlist.genres) ? playlist.genres : [],
+            songs: Array.isArray(playlist.songs) ? playlist.songs : [],
             createdAt: FieldValue.serverTimestamp(),
           });
 

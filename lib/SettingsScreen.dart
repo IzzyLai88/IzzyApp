@@ -59,7 +59,6 @@ class SettingsScreen extends StatelessWidget {
                 icon: Icons.lock_outline,
                 screen: const ChangePasswordScreen(),
               ),
-
               const SizedBox(height: 30),
               _sectionTitle('App'),
               _settingTile(
@@ -73,7 +72,6 @@ class SettingsScreen extends StatelessWidget {
                   onTextSizeChanged: onTextSizeChanged,
                 ),
               ),
-
               const SizedBox(height: 30),
               _sectionTitle('Support'),
               _settingTile(
@@ -88,7 +86,6 @@ class SettingsScreen extends StatelessWidget {
                 icon: Icons.info_outline,
                 screen: const AboutPage(),
               ),
-
               const SizedBox(height: 40),
               TextButton(
                 onPressed: () async {
@@ -131,8 +128,12 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _settingTile(BuildContext context,
-      {required String title, required IconData icon, required Widget screen}) {
+  Widget _settingTile(
+      BuildContext context, {
+        required String title,
+        required IconData icon,
+        required Widget screen,
+      }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
@@ -156,7 +157,11 @@ class SettingsScreen extends StatelessWidget {
             color: Color(0xFF444444),
           ),
         ),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Color(0xFFB4B4B4)),
+        trailing: const Icon(
+          Icons.arrow_forward_ios,
+          size: 16,
+          color: Color(0xFFB4B4B4),
+        ),
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => screen),

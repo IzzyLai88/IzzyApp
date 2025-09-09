@@ -8,8 +8,6 @@ import 'PlaylistSuggestionScreen.dart';
 class SelectionScreen extends StatefulWidget {
   final List<String>? preselectedGenres;
   final String? moodType;
-
-  // From EntryOne
   final String? journalText;
   final String? journalEntryId;
 
@@ -43,11 +41,9 @@ class _SelectionScreenState extends State<SelectionScreen>
   List<String> selectedGenres = [];
   String? moodType;
 
-  // call state
   bool _loading = false;
   String? _error;
 
-  // Your deployed function URL
   static const String _endpoint =
       'https://us-central1-izzyapp-c9d73.cloudfunctions.net/analyzeJournal';
 
@@ -71,15 +67,11 @@ class _SelectionScreenState extends State<SelectionScreen>
   }
 
   void selectAllGenres() {
-    setState(() {
-      selectedGenres = List.from(genres);
-    });
+    setState(() => selectedGenres = List.from(genres));
   }
 
   void clearAllGenres() {
-    setState(() {
-      selectedGenres.clear();
-    });
+    setState(() => selectedGenres.clear());
   }
 
   Future<void> _analyzeAndGo() async {
@@ -98,9 +90,7 @@ class _SelectionScreenState extends State<SelectionScreen>
     try {
       final idToken =
       await FirebaseAuth.instance.currentUser?.getIdToken(true);
-      if (idToken == null) {
-        throw Exception('Not signed in.');
-      }
+      if (idToken == null) throw Exception('Not signed in.');
 
       final resp = await http.post(
         Uri.parse(_endpoint),
@@ -111,8 +101,8 @@ class _SelectionScreenState extends State<SelectionScreen>
         body: jsonEncode({
           'journalEntryId': entryId,
           'journalText': text,
-          'moodType': moodType, // may be null if user skipped
-          'selectedGenres': selectedGenres, // can be empty
+          'moodType': moodType,
+          'selectedGenres': selectedGenres,
         }),
       );
 
@@ -123,20 +113,9 @@ class _SelectionScreenState extends State<SelectionScreen>
       final data = jsonDecode(resp.body) as Map<String, dynamic>;
       final playlist = (data['playlist'] ?? {}) as Map<String, dynamic>;
 
-      // Build a simple list for your existing UI
-      final recentPlaylists = <Map<String, String>>[
-        {
-          'title': (playlist['title'] ?? 'Untitled').toString(),
-          'description': (playlist['description'] ?? '').toString(),
-        }
-      ];
-
-      // NEW: Map songs into List<Map<String, String>>
+      // CHANGE: Convert songs to List<String> for PlaylistSuggestionScreen
       final songs = (playlist['songs'] as List?)
-          ?.map<Map<String, String>>((s) => {
-        'title': s['title']?.toString() ?? '',
-        'artist': s['artist']?.toString() ?? '',
-      })
+          ?.map<String>((s) => s['title']?.toString() ?? '')
           .toList();
 
       if (!mounted) return;
@@ -144,22 +123,19 @@ class _SelectionScreenState extends State<SelectionScreen>
         context,
         MaterialPageRoute(
           builder: (_) => PlaylistSuggestionScreen(
-            // prefer user-selected moodType; fallback to playlist title
             moodType: moodType ?? playlist['title']?.toString(),
             selectedGenres: (playlist['genres'] as List?)
                 ?.map((e) => e.toString())
                 .toList(),
-            recentPlaylists: recentPlaylists,
-            songs: songs, // <-- NEW
+            songs: songs,
           ),
         ),
       );
     } catch (e) {
       if (mounted) {
         setState(() => _error = e.toString());
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Analysis failed: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Analysis failed: $e')));
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -250,10 +226,7 @@ class _SelectionScreenState extends State<SelectionScreen>
           const SizedBox(height: 20),
           const Text(
             'Choose any genres you’d like to include in your playlist',
-            style: TextStyle(
-              fontSize: 16,
-              color: Color(0xFF4A4A4A),
-            ),
+            style: TextStyle(fontSize: 16, color: Color(0xFF4A4A4A)),
           ),
           const SizedBox(height: 10),
           Row(
@@ -274,17 +247,12 @@ class _SelectionScreenState extends State<SelectionScreen>
                   return AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeInOut,
-                    padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? const Color(0xFFB6A6D4)
-                          : Colors.white,
+                      color: isSelected ? const Color(0xFFB6A6D4) : Colors.white,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isSelected
-                            ? const Color(0xFFB6A6D4)
-                            : const Color(0xFFE0E0E0),
+                        color: isSelected ? const Color(0xFFB6A6D4) : const Color(0xFFE0E0E0),
                         width: 1.2,
                       ),
                       boxShadow: [
@@ -305,9 +273,7 @@ class _SelectionScreenState extends State<SelectionScreen>
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
-                            color: isSelected
-                                ? Colors.white
-                                : const Color(0xFF444444),
+                            color: isSelected ? Colors.white : const Color(0xFF444444),
                           ),
                         ),
                       ),
@@ -325,7 +291,6 @@ class _SelectionScreenState extends State<SelectionScreen>
           const SizedBox(height: 10),
           Row(
             children: [
-              // SKIP – still calls the function with null/empty prefs
               Expanded(
                 child: OutlinedButton(
                   onPressed: _loading ? null : _analyzeAndGo,
@@ -348,10 +313,9 @@ class _SelectionScreenState extends State<SelectionScreen>
                 ),
               ),
               const SizedBox(width: 16),
-              // CONFIRM – requires mood + at least one genre; then calls the same function
               Expanded(
                 child: ElevatedButton(
-                  onPressed: (_loading || selectedGenres.isEmpty || moodType == null)
+                  onPressed: (_loading || moodType == null)
                       ? null
                       : _analyzeAndGo,
                   style: ElevatedButton.styleFrom(
@@ -375,10 +339,7 @@ class _SelectionScreenState extends State<SelectionScreen>
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
-            Text(
-              _error!,
-              style: const TextStyle(color: Colors.red),
-            ),
+            Text(_error!, style: const TextStyle(color: Colors.red)),
           ],
         ],
       ),
@@ -407,9 +368,7 @@ class _SelectionScreenState extends State<SelectionScreen>
           if (_loading)
             Container(
               color: Colors.black.withOpacity(0.06),
-              child: const Center(
-                child: CircularProgressIndicator(),
-              ),
+              child: const Center(child: CircularProgressIndicator()),
             ),
         ],
       ),

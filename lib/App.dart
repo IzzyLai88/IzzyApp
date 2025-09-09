@@ -80,7 +80,6 @@ class _AppScreenState extends State<AppScreen> {
               });
             },
           ),
-
           const SizedBox(height: 30),
           const Text(
             'Text Size',

@@ -85,7 +85,8 @@ class _LoginScreenPageState extends State<LoginScreenPage> {
                 onPressed: () {
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) => SignupScreenPage()),
+                    MaterialPageRoute(
+                        builder: (context) => SignupScreenPage()),
                   );
                 },
                 child: const Text(
@@ -119,7 +120,8 @@ class _LoginScreenPageState extends State<LoginScreenPage> {
         prefixIcon: Icon(icon, color: const Color(0xFF999999)),
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        contentPadding:
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
@@ -130,7 +132,8 @@ class _LoginScreenPageState extends State<LoginScreenPage> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFB6A6D4), width: 1.4),
+          borderSide:
+          const BorderSide(color: Color(0xFFB6A6D4), width: 1.4),
         ),
       ),
       validator: (value) => value!.isEmpty ? validatorMsg : null,
@@ -157,7 +160,6 @@ class _LoginScreenPageState extends State<LoginScreenPage> {
         } else if (e.code == 'invalid-email') {
           message = 'Invalid email address.';
         }
-
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(message)),
         );

@@ -34,38 +34,25 @@ class _MoodLogScreenState extends State<MoodLogScreen> {
   void _filterMoods(String query) {
     setState(() {
       _filteredMoods = _moods
-          .where((mood) =>
-          mood['mood'].toLowerCase().contains(query.toLowerCase()))
+          .where((m) => m['mood'].toLowerCase().contains(query.toLowerCase()))
           .toList();
     });
   }
 
   Color _moodColor(String mood) {
     switch (mood) {
-      case 'Happy':
-        return const Color(0xFFFFF3CC);
-      case 'Sad':
-        return const Color(0xFFBFD6FF);
-      case 'Stressed':
-        return const Color(0xFFFFD6D6);
-      case 'Calm':
-        return const Color(0xFFD6F0FF);
-      case 'Excited':
-        return const Color(0xFFFFF0B6);
-      case 'Angry':
-        return const Color(0xFFFFB3B3);
-      case 'Lonely':
-        return const Color(0xFFE0D6FF);
-      case 'Anxious':
-        return const Color(0xFFFFDAD6);
-      case 'Grateful':
-        return const Color(0xFFD6FFD9);
-      case 'Tired':
-        return const Color(0xFFE0E0E0);
-      case 'Confused':
-        return const Color(0xFFFFE6B3);
-      default:
-        return Colors.white;
+      case 'Happy': return const Color(0xFFFFF3CC);
+      case 'Sad': return const Color(0xFFBFD6FF);
+      case 'Stressed': return const Color(0xFFFFD6D6);
+      case 'Calm': return const Color(0xFFD6F0FF);
+      case 'Excited': return const Color(0xFFFFF0B6);
+      case 'Angry': return const Color(0xFFFFB3B3);
+      case 'Lonely': return const Color(0xFFE0D6FF);
+      case 'Anxious': return const Color(0xFFFFDAD6);
+      case 'Grateful': return const Color(0xFFD6FFD9);
+      case 'Tired': return const Color(0xFFE0E0E0);
+      case 'Confused': return const Color(0xFFFFE6B3);
+      default: return Colors.white;
     }
   }
 
@@ -77,10 +64,7 @@ class _MoodLogScreenState extends State<MoodLogScreen> {
         title: const Text(
           'Mood Log',
           style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0.5,
-            color: Color(0xFF3E3E3E),
+            fontSize: 22, fontWeight: FontWeight.w500, letterSpacing: 0.5, color: Color(0xFF3E3E3E),
           ),
         ),
         centerTitle: true,
@@ -100,8 +84,7 @@ class _MoodLogScreenState extends State<MoodLogScreen> {
                 fillColor: Colors.white,
                 prefixIcon: const Icon(Icons.search, color: Color(0xFF888888)),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none,
                 ),
               ),
             ),
@@ -109,21 +92,22 @@ class _MoodLogScreenState extends State<MoodLogScreen> {
             Expanded(
               child: GridView.builder(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  childAspectRatio: 1.5,
+                  crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1.5,
                 ),
                 itemCount: _filteredMoods.length,
                 itemBuilder: (context, index) {
                   final mood = _filteredMoods[index];
                   return GestureDetector(
                     onTap: () {
+                      final selected = (mood['mood'] as String).trim();
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>
-                              MoodDetailsScreen(mood: mood['mood']),
+                          builder: (_) => MoodDetailsScreen(
+                            mood: selected,
+                            // Also pass a normalized label for robust matching
+                            canonicalMood: selected.toLowerCase(),
+                          ),
                         ),
                       );
                     },
@@ -132,21 +116,13 @@ class _MoodLogScreenState extends State<MoodLogScreen> {
                         color: _moodColor(mood['mood']),
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.03),
-                            blurRadius: 5,
-                            offset: const Offset(0, 2),
-                          ),
+                          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 5, offset: const Offset(0, 2)),
                         ],
                       ),
                       child: Center(
                         child: Text(
                           '${mood['emoji']} ${mood['mood']}',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w500,
-                            color: Color(0xFF444444),
-                          ),
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Color(0xFF444444)),
                         ),
                       ),
                     ),

@@ -11,16 +11,18 @@ class EntryOne extends StatefulWidget {
 }
 
 class _EntryOneState extends State<EntryOne> {
-  final TextEditingController _controller = TextEditingController();
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _contentController = TextEditingController();
   bool _isSaving = false;
 
   Future<void> _saveEntry() async {
-    final String content = _controller.text.trim();
+    final String title = _titleController.text.trim();
+    final String content = _contentController.text.trim();
     final user = FirebaseAuth.instance.currentUser;
 
     if (content.isEmpty || user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please write something first.')),
+        const SnackBar(content: Text('Please add a title and write something.')),
       );
       return;
     }
@@ -32,10 +34,9 @@ class _EntryOneState extends State<EntryOne> {
           .collection('journalEntries')
           .add({
         'userId': user.uid,
+        'title': title.isEmpty ? "Untitled Entry" : title,
         'content': content,
-        // server time so sort/order works even if device clock is off
-        'timestamp': FieldValue
-            .serverTimestamp(), // import comes from cloud_firestore
+        'timestamp': FieldValue.serverTimestamp(),
       });
 
       if (!mounted) return;
@@ -43,9 +44,8 @@ class _EntryOneState extends State<EntryOne> {
         context,
         MaterialPageRoute(
           builder: (_) => SelectionScreen(
-            journalText: content,         // NEW
-            journalEntryId: docRef.id,    // NEW
-            // preselectedGenres / moodType can be left null here
+            journalText: content,
+            journalEntryId: docRef.id,
           ),
         ),
       );
@@ -63,7 +63,8 @@ class _EntryOneState extends State<EntryOne> {
 
   @override
   void dispose() {
-    _controller.dispose();
+    _titleController.dispose();
+    _contentController.dispose();
     super.dispose();
   }
 
@@ -87,21 +88,33 @@ class _EntryOneState extends State<EntryOne> {
         iconTheme: const IconThemeData(color: Color(0xFF3E3E3E)),
       ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              "What's on your mind right now?",
-              style: TextStyle(
+            // Title field
+            TextField(
+              controller: _titleController,
+              decoration: const InputDecoration(
+                hintText: "Title your entry...",
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding:
+                EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              ),
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF5A5A5A),
-                letterSpacing: 0.3,
+                color: Color(0xFF3E3E3E),
               ),
-              textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
+
+            // Content box
             Expanded(
               child: Container(
                 padding: const EdgeInsets.all(16),
@@ -117,7 +130,7 @@ class _EntryOneState extends State<EntryOne> {
                   ],
                 ),
                 child: TextField(
-                  controller: _controller,
+                  controller: _contentController,
                   maxLines: null,
                   expands: true,
                   keyboardType: TextInputType.multiline,
@@ -128,17 +141,15 @@ class _EntryOneState extends State<EntryOne> {
                   ),
                   decoration: const InputDecoration(
                     hintText: "Start writing here...",
-                    hintStyle: TextStyle(
-                      color: Color(0xFFB0B0B0),
-                      fontSize: 15,
-                    ),
                     border: InputBorder.none,
                   ),
                   cursorColor: const Color(0xFF4E4E4E),
                 ),
               ),
             ),
+
             const SizedBox(height: 24),
+
             Center(
               child: SizedBox(
                 width: 200,

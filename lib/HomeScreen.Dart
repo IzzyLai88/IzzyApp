@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'EntryOne.dart';
+import 'Playlist.dart';
+import 'PlaylistHistory.dart';
 import 'PlaylistSuggestionScreen.dart';
 import 'MoodLogScreen.dart';
 import 'SettingsScreen.dart';
@@ -40,15 +42,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final String dailyQuote = quotes[Random().nextInt(quotes.length)];
     final String dailyChallenge =
     miniChallenges[Random().nextInt(miniChallenges.length)];
-
     final int streakDays = 4;
     final int weeklyTarget = 7;
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
-      theme: ThemeData.light().copyWith(textTheme: ThemeData.light().textTheme.apply(fontSizeFactor: textScale)),
-      darkTheme: ThemeData.dark().copyWith(textTheme: ThemeData.dark().textTheme.apply(fontSizeFactor: textScale)),
+      theme: ThemeData.light()
+          .copyWith(textTheme: ThemeData.light().textTheme.apply(fontSizeFactor: textScale)),
+      darkTheme: ThemeData.dark()
+          .copyWith(textTheme: ThemeData.dark().textTheme.apply(fontSizeFactor: textScale)),
       home: Scaffold(
         backgroundColor: const Color(0xFFF9F8F7),
         appBar: AppBar(
@@ -105,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 🔥 Streak at top
+              // Progress bar
               Column(
                 children: [
                   Text(
@@ -127,7 +130,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 24),
                 ],
               ),
-
               const Center(
                 child: Text(
                   "Choose Your Mood",
@@ -139,7 +141,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-
               SizedBox(
                 height: 50,
                 child: Center(
@@ -155,9 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             context: context,
                             barrierDismissible: true,
                             builder: (context) {
-                              return ScaleTransitionPopup(
-                                emoji: moods[index],
-                              );
+                              return ScaleTransitionPopup(emoji: moods[index]);
                             },
                           );
                         },
@@ -180,15 +179,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 30),
-
               _buildActionCard(context, 'New Journal Entry', Icons.edit_note, const EntryOne()),
-              _buildActionCard(context, 'Playlists', Icons.music_note, const PlaylistSuggestionScreen()),
+              _buildActionCard(context, 'Playlists', Icons.music_note, PlaylistHistory()),
               _buildActionCard(context, 'My Moodlogs', Icons.insights, const MoodLogScreen()),
               _buildActionCard(context, 'All Entries', Icons.book, const JournalScreen()),
-
               const Spacer(),
-
-              // 🗓 Weekly Mood Summary (MTW…)
+              // Weekly insights
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -203,8 +199,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 child: Column(
-                  children: [
-                    const Text(
+                  children: const [
+                    Text(
                       "Weekly Insights",
                       style: TextStyle(
                         fontSize: 16,
@@ -212,10 +208,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: Color(0xFF3E3E3E),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: const [
+                      children: [
                         _MoodDayCircle(day: 'M', emoji: '😊'),
                         _MoodDayCircle(day: 'T', emoji: '😔'),
                         _MoodDayCircle(day: 'W', emoji: '😡'),
@@ -228,10 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-
               const SizedBox(height: 24),
-
-              // 💡 Combined Quote + Challenge
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -262,8 +255,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildActionCard(
-      BuildContext context, String title, IconData icon, Widget screen) {
+  Widget _buildActionCard(BuildContext context, String title, IconData icon, Widget screen) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -287,141 +279,68 @@ class _HomeScreenState extends State<HomeScreen> {
             color: Color(0xFF444444),
           ),
         ),
-        trailing: const Icon(Icons.arrow_forward_ios,
-            size: 16, color: Color(0xFFB4B4B4)),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Color(0xFFB4B4B4)),
         onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => screen),
-          );
+          Navigator.push(context, MaterialPageRoute(builder: (_) => screen))
+              .then((_) => setState(() {}));
         },
       ),
     );
   }
 }
 
-/// Weekly Mood Circle with emoji
 class _MoodDayCircle extends StatelessWidget {
   final String day;
   final String emoji;
-  const _MoodDayCircle({Key? key, required this.day, required this.emoji})
-      : super(key: key);
+  const _MoodDayCircle({required this.day, required this.emoji});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: const Color(0xFFEFEFEF),
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: Text(
-              emoji,
-              style: const TextStyle(fontSize: 20),
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          day,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF3E3E3E),
-          ),
-        ),
+        Text(emoji, style: const TextStyle(fontSize: 20)),
+        const SizedBox(height: 4),
+        Text(day, style: const TextStyle(fontSize: 12, color: Colors.black54)),
       ],
     );
   }
 }
 
-/// Popup Widget with animation
-class ScaleTransitionPopup extends StatefulWidget {
+class ScaleTransitionPopup extends StatelessWidget {
   final String emoji;
-  const ScaleTransitionPopup({Key? key, required this.emoji}) : super(key: key);
-
-  @override
-  State<ScaleTransitionPopup> createState() => _ScaleTransitionPopupState();
-}
-
-class _ScaleTransitionPopupState extends State<ScaleTransitionPopup>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 400),
-      vsync: this,
-    )..forward();
-
-    _scaleAnimation =
-        CurvedAnimation(parent: _controller, curve: Curves.easeOutBack);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  const ScaleTransitionPopup({required this.emoji});
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: ScaleTransition(
-        scale: _scaleAnimation,
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 32),
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                "You're feeling ${widget.emoji}",
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF3E3E3E),
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      child: Center(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0.0, end: 1.0),
+          duration: const Duration(milliseconds: 300),
+          builder: (context, scale, child) {
+            return Transform.scale(
+              scale: scale,
+              child: Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Text(
+                  emoji,
+                  style: const TextStyle(fontSize: 48),
                 ),
               ),
-              const SizedBox(height: 16),
-              const Text(
-                "✨ Start a journal entry with this mood\n📊 See your past moods",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w400,
-                  color: Color(0xFF555555),
-                ),
-              ),
-              const SizedBox(height: 20),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text(
-                  "Close",
-                  style: TextStyle(fontSize: 16, color: Color(0xFF6E6E6E)),
-                ),
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
