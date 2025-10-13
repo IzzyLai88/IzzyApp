@@ -105,7 +105,6 @@ class _MoodLogScreenState extends State<MoodLogScreen> {
                         MaterialPageRoute(
                           builder: (_) => MoodDetailsScreen(
                             mood: selected,
-                            // Also pass a normalized label for robust matching
                             canonicalMood: selected.toLowerCase(),
                           ),
                         ),

@@ -112,8 +112,6 @@ class _SelectionScreenState extends State<SelectionScreen>
 
       final data = jsonDecode(resp.body) as Map<String, dynamic>;
       final playlist = (data['playlist'] ?? {}) as Map<String, dynamic>;
-
-      // CHANGE: Convert songs to List<String> for PlaylistSuggestionScreen
       final songs = (playlist['songs'] as List?)
           ?.map<String>((s) => s['title']?.toString() ?? '')
           .toList();

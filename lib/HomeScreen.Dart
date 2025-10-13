@@ -156,7 +156,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             context: context,
                             barrierDismissible: true,
                             builder: (context) {
-                              return ScaleTransitionPopup(emoji: moods[index]);
+                              return ScaleTransitionPopup(
+                                emoji: moods[index],
+                                textScale: textScale,
+                              );
                             },
                           );
                         },
@@ -308,7 +311,8 @@ class _MoodDayCircle extends StatelessWidget {
 
 class ScaleTransitionPopup extends StatelessWidget {
   final String emoji;
-  const ScaleTransitionPopup({required this.emoji});
+  final double textScale;
+  const ScaleTransitionPopup({required this.emoji, this.textScale = 1.0});
 
   @override
   Widget build(BuildContext context) {
@@ -318,6 +322,7 @@ class ScaleTransitionPopup extends StatelessWidget {
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0.0, end: 1.0),
           duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutBack,
           builder: (context, scale, child) {
             return Transform.scale(
               scale: scale,
@@ -336,7 +341,7 @@ class ScaleTransitionPopup extends StatelessWidget {
                 ),
                 child: Text(
                   emoji,
-                  style: const TextStyle(fontSize: 48),
+                  style: TextStyle(fontSize: 48 * textScale),
                 ),
               ),
             );

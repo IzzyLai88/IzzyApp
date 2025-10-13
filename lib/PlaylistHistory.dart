@@ -90,7 +90,7 @@ class _PlaylistHistoryState extends State<PlaylistHistory> {
               stream: FirebaseFirestore.instance
                   .collection('playlists')
                   .where('userId', isEqualTo: uid)
-                  .orderBy('createdAt', descending: true) // <- uses createdAt
+                  .orderBy('createdAt', descending: true)
                   .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {

@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class MoodDetailsScreen extends StatefulWidget {
-  final String mood;           // Display label, e.g., "Happy"
-  final String? canonicalMood; // Optional normalized label, e.g., "happy"
+  final String mood;
+  final String? canonicalMood;
 
   const MoodDetailsScreen({
     super.key,
@@ -79,7 +79,7 @@ class _MoodDetailsScreenState extends State<MoodDetailsScreen> {
                 stream: FirebaseFirestore.instance
                     .collection('moods')
                     .where('userId', isEqualTo: uid)
-                    .where('detectedMood', isEqualTo: selectedLower) // exact one-word mood
+                    .where('detectedMood', isEqualTo: selectedLower)
                     .orderBy('createdAt', descending: true)
                     .snapshots(),
                 builder: (context, moodSnap) {
@@ -126,7 +126,6 @@ class _MoodDetailsScreenState extends State<MoodDetailsScreen> {
                     );
                   }
 
-                  // Load entries with FutureBuilder to combine chunks
                   return FutureBuilder<List<QuerySnapshot>>(
                     future: Future.wait(_chunk(entryIds, 10).map((ids) {
                       return FirebaseFirestore.instance
@@ -145,7 +144,6 @@ class _MoodDetailsScreenState extends State<MoodDetailsScreen> {
                       final list = entrySnap.data ?? const <QuerySnapshot>[];
                       final allDocs = list.expand((r) => r.docs).toList();
 
-                      // Cast to map before using []
                       allDocs.sort((a, b) {
                         final aMap = a.data() as Map<String, dynamic>;
                         final bMap = b.data() as Map<String, dynamic>;

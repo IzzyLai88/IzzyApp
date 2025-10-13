@@ -69,7 +69,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
             SizedBox(height: 20),
             Text(
-              'izzys app',
+              'Sonora',
               style: TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.w500,
